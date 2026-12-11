@@ -168,6 +168,7 @@ document.querySelectorAll('.cert-details').forEach(button => {
 });
 document.querySelector('.dialog-close').addEventListener('click', () => certificateDialog.close());
 certificateDialog.addEventListener('click', event => {
+  if (event.target !== certificateDialog) return;
   const box = certificateDialog.getBoundingClientRect();
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) certificateDialog.close();
 });
@@ -307,10 +308,102 @@ photoDialog.addEventListener('keydown', event => {
   }
 });
 photoDialog.addEventListener('click', event => {
+  if (event.target !== photoDialog) return;
   const box = photoDialog.getBoundingClientRect();
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) photoDialog.close();
 });
 photoDialog.addEventListener('close', () => {
   document.body.classList.remove('dialog-is-open');
   if (photoTrigger) photoTrigger.focus();
+});
+
+// A ação também responde ao título, à descrição e aos espaços vazios do cartão.
+// Os links e botões internos continuam tendo sua própria ação e foco por teclado.
+function enableWholeCardClick(card, control) {
+  if (!card || !control) return;
+  card.classList.add('interactive-card');
+  card.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
+    if (event.target.closest('a, button, input, select, textarea, label, summary, [contenteditable]')) return;
+    if (window.getSelection()?.toString()) return;
+    control.click();
+  });
+}
+
+document.querySelectorAll('.cert-card').forEach(card => {
+  enableWholeCardClick(card, card.querySelector('.cert-details'));
+});
+document.querySelectorAll('.gallery-tile, .hero-portrait').forEach(card => {
+  enableWholeCardClick(card, card.querySelector('.photo-open'));
+});
+
+const projectDetails = {
+  gmc: {
+    title: 'GMC — Granja Mult Core',
+    description: 'Sistema web de gestão de granjas que reúne informações de produção, estoque e finanças em uma única aplicação.',
+    features: ['Acompanhamento de lotes de ovos, incubação, aves e vacinação.', 'Registro de vendas e despesas, com painel de receita, despesa e lucro.', 'Gestão de usuários e permissões com dados separados por granja.'],
+    stack: ['React', 'TypeScript', 'Node.js', 'Express', 'PostgreSQL', 'Supabase'],
+    role: 'Minha participação: desenvolvimento com minha equipe.',
+    award: 'Prêmio Projeto Destaque · Categoria Inovação · CEUB · 2026/2',
+    repository: 'https://github.com/RDEsley/GMC-Granja-Mult-Core', restricted: true
+  },
+  spotify: {
+    title: 'Spotify Wrapped',
+    description: 'Aplicação web que integra a Spotify Web API para apresentar preferências musicais e hábitos de escuta em uma experiência visual e interativa.',
+    features: ['Conexão e autenticação com o Spotify.', 'Visualização de playlists e músicas mais ouvidas.', 'Colagem visual de capas de álbuns.'],
+    stack: ['React', 'JavaScript', 'Spotify Web API'],
+    role: 'Projeto integrador desenvolvido em equipe.',
+    repository: 'https://github.com/vitorpatriciob/spotify-wrapped', restricted: false
+  },
+  biblioteca: {
+    title: 'SisBiblio — Sistema de Biblioteca',
+    description: 'Projeto acadêmico da disciplina de Teste e Qualidade de Software do CEUB para organizar o acervo e a rotina de uma biblioteca.',
+    features: ['Gestão do acervo e cadastro de clientes.', 'Controle de empréstimos e devoluções.', 'Gestão de reservas de livros.'],
+    stack: ['React', 'TypeScript', 'SQLite / D1', 'Drizzle'],
+    role: 'Projeto acadêmico desenvolvido em equipe.',
+    repository: 'https://github.com/vitorpatriciob/sisbiblio-g09', restricted: false
+  }
+};
+const projectDialog = document.querySelector('#project-dialog');
+let projectTrigger;
+document.querySelectorAll('[data-project-details]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (projectDialog.open) return;
+    const project = projectDetails[button.dataset.projectDetails];
+    document.querySelector('#project-dialog-title').textContent = project.title;
+    document.querySelector('#project-dialog-description').textContent = project.description;
+    const features = document.querySelector('#project-dialog-features');
+    features.replaceChildren(...project.features.map(text => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
+    document.querySelector('#project-dialog-stack').replaceChildren(...project.stack.map(text => {
+      const item = document.createElement('span');
+      item.textContent = text;
+      return item;
+    }));
+    document.querySelector('#project-dialog-role').textContent = project.role;
+    const award = document.querySelector('#project-dialog-award');
+    award.textContent = project.award || '';
+    award.hidden = !project.award;
+    document.querySelector('#project-dialog-repository').href = project.repository;
+    document.querySelector('#project-dialog-access').hidden = !project.restricted;
+    projectTrigger = button;
+    projectDialog.showModal();
+    document.body.classList.add('dialog-is-open');
+  });
+});
+document.querySelectorAll('[data-project-card]').forEach(card => {
+  enableWholeCardClick(card, card.querySelector('[data-project-details]'));
+});
+document.querySelector('.project-dialog-close').addEventListener('click', () => projectDialog.close());
+projectDialog.addEventListener('click', event => {
+  if (event.target !== projectDialog) return;
+  const box = projectDialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) projectDialog.close();
+});
+projectDialog.addEventListener('close', () => {
+  document.body.classList.remove('dialog-is-open');
+  if (projectTrigger) projectTrigger.focus();
 });
