@@ -107,3 +107,70 @@
   .project-dialog { padding: 34px 25px 27px; width: calc(100% - 28px); }
   .project-dialog h2 { font-size: 26px; }
 }
+
+/* As miniaturas respeitam a orientação real de cada fotografia. */
+.project-memories .photo-gallery {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  max-width: 790px;
+  margin-inline: auto;
+}
+.project-memories .gallery-tile,
+.project-memories .gallery-tile:nth-last-child(-n+2) {
+  grid-column: auto;
+  align-self: start;
+}
+.project-memories .gallery-photo,
+.project-memories .gallery-tile:nth-last-child(-n+2) .gallery-photo {
+  height: auto;
+  aspect-ratio: 3 / 4;
+  background: #0d1618;
+}
+.project-memories .gallery-photo > img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+}
+.project-memories .gallery-photo:hover > img {
+  transform: none;
+}
+.project-memories .gallery-tile.gallery-landscape {
+  grid-column: span 2;
+}
+.project-memories .gallery-tile.gallery-landscape .gallery-photo {
+  height: auto;
+  aspect-ratio: 5146 / 4280;
+}
+.project-memories .gallery-tile figcaption {
+  min-height: 0;
+  padding: 13px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+[data-theme=light] .project-memories .gallery-photo {
+  background: #e7ede2;
+}
+@media (max-width: 760px) {
+  .project-memories .photo-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .project-memories .gallery-tile figcaption {
+    padding: 11px;
+    font-size: 12px;
+  }
+}
+
+/* Na foto da equipe, o enquadramento aproxima os rostos e o troféu. */
+.project-memories .gallery-tile.gallery-team .gallery-photo {
+  aspect-ratio: 1 / 1;
+}
+.project-memories .gallery-tile.gallery-team .gallery-photo > img {
+  object-fit: cover;
+  object-position: 50% 78%;
+}
